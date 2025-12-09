@@ -67,7 +67,7 @@ export class ChatbotService {
 
   startChatSession(): Observable<ChatSession> {
     return this.http.post<ChatSession>(
-      `${this.apiUrl}/${this.currentUserId}/chatbot/start-session`,
+      `${this.apiUrl}/${this.currentUserId}/chat`,
       {},
       { headers: this.getHeaders() }
     ).pipe(
@@ -76,13 +76,28 @@ export class ChatbotService {
     );
   }
 
-  sendMessage(message: string, sessionId?: string): Observable<ChatbotResponse> {
-    const body = { message, sessionId };
-    return this.http.post<ChatbotResponse>(
-      `${this.apiUrl}/${this.currentUserId}/chatbot/message`,
-      body,
+  sendMessage(message: string, sessionId?: string): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}/${this.currentUserId}/chat`,
+      message,
       { headers: this.getHeaders() }
     ).pipe(
+      tap(response => {
+        console.log('API Response:', response);
+      }),
+      catchError(this.handleError)
+    );
+  }
+
+  sendMessageWithHistory(message: string): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}/${this.currentUserId}/message`,
+      message,
+      { headers: this.getHeaders() }
+    ).pipe(
+      tap(response => {
+        console.log('API Response with History:', response);
+      }),
       catchError(this.handleError)
     );
   }

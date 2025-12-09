@@ -437,8 +437,12 @@ export class PatientProfileSetupComponent implements OnInit {
         previousSurgeries: formValue.medicalInfo.previousSurgeries
       },
       emergencyContacts: formValue.emergencyContacts,
-      insurance: formValue.insuranceInfo.hasInsurance ? formValue.insuranceInfo.primaryInsurance : null,
-      medicalAidNumber: formValue.insuranceInfo.medicalAidNumber,
+      insurance: formValue.insuranceInfo.hasInsurance ? {
+        ...formValue.insuranceInfo.primaryInsurance,
+        medicalAidNumber: formValue.insuranceInfo.medicalAidNumber,
+        dependentCode: formValue.insuranceInfo.dependentCode,
+        authorizationRequired: formValue.insuranceInfo.authorizationRequired
+      } : null,
       preferences: formValue.preferences
     };
   }

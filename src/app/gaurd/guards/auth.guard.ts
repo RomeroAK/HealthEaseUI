@@ -36,7 +36,7 @@ export class AuthGuard implements CanActivate {
     switch (userType?.toLowerCase()) {
       case 'patient':
         console.log('login redirect 1');
-        this.router.navigate(['/patient-dashboard']);
+        this.router.navigate(['patient', '/patient-dashboard']);
         break;
       case 'doctor':
         console.log('login redirect 2');

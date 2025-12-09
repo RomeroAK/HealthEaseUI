@@ -39,7 +39,7 @@ const routes: Routes = [
         data: { title: 'Complete Profile' }
       },
       {
-        path: 'patient-appointments',
+        path: 'appointments',
         component: PatientAppointmentComponent,
         data: { title: 'Appointments' }
       },
@@ -60,26 +60,26 @@ const routes: Routes = [
       },
       {
         path: '',
-        redirectTo: '/patient-dashboard',
+        redirectTo: 'patient-dashboard',
         pathMatch: 'full'
       }
     ]
-  }, {
-  path: 'doctor',
-    canActivate: [AuthGuard],
-    data: {role: 'doctor'},
-    children: [
-  {
-    path: 'doctor-profile-setup',
-    component: DoctorProfileSetupComponent,
-    data: { title: 'profile setup' }
   },
   {
-    path: 'doctor-dashboard',
-    component: DoctorDashboardComponent,
-    data: { title: 'doctor dashboard' }
-  }
-  ]
+    path: 'doctor',
+    data: { role: 'doctor' },
+    canActivate: [AuthGuard],
+    children: [
+      {
+        path: 'doctor-profile-setup',
+        component: DoctorProfileSetupComponent,
+        data: {role: 'doctor'}
+      }, {
+        path: 'doctor-dashboard',
+        component: DoctorDashboardComponent,
+        data: {title: 'dashboard'}
+      }
+    ]
   },
   { path: '**', redirectTo: '/login' }
 ];

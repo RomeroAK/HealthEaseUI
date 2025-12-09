@@ -97,6 +97,23 @@
   font-family: inherit;
 }
 
+/* Multiple Select Styling */
+.doctor-form select[multiple] {
+  min-height: 150px;
+  padding: 0.5rem;
+}
+
+.doctor-form select[multiple] option {
+  padding: 0.5rem;
+  border-radius: 3px;
+  margin-bottom: 2px;
+}
+
+.doctor-form select[multiple] option:checked {
+  background: linear-gradient(#3498db, #2980b9);
+  color: white;
+}
+
 /* Error Message Styling */
 .doctor-form small {
   display: block;
@@ -152,6 +169,19 @@
   border-radius: 4px;
 }
 
+/* Nested Fieldset within Fieldset */
+.doctor-form fieldset fieldset {
+  background: #ffffff;
+  border: 1px solid #d0d0d0;
+  margin-top: 1rem;
+  padding: 1rem;
+}
+
+.doctor-form fieldset fieldset legend {
+  font-size: 1rem;
+  color: #555;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .doctor-form {
@@ -180,7 +210,7 @@
 }
 
 /* Select Arrow Styling */
-.doctor-form select {
+.doctor-form select:not([multiple]) {
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;

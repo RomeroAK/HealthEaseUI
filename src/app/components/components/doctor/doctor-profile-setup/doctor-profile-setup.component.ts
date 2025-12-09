@@ -35,7 +35,17 @@ export class DoctorProfileSetupComponent implements OnInit {
     { id: '7', name: 'Gynecology', category: 'Specialist' },
     { id: '8', name: 'Psychiatry', category: 'Mental Health' },
     { id: '9', name: 'Radiology', category: 'Diagnostic' },
-    { id: '10', name: 'Emergency Medicine', category: 'Emergency' }
+    { id: '10', name: 'Dentist', category: 'Specialist' },
+    { id: '11', name: 'Emergency Medicine', category: 'Emergency' }
+  ];
+
+  insuranceProviders: string[] = [
+    'GEMS',
+    'Momentum',
+    'Discovery',
+    'Hippo',
+    'Dis-chem Health',
+    'Bonitas'
   ];
 
   languages = [
@@ -65,43 +75,65 @@ export class DoctorProfileSetupComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadExistingProfile();
+    this.setupPrivatePracticeListener();
   }
 
   initializeForm(): FormGroup {
     return this.fb.group({
       // step 1: Basic Information
-    doctorInfo: this.fb.group({
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
-      fullName: ['', Validators.required],
-      email: ['', [Validators.email]],
-      telephone: ['', Validators.required],
-      gender: ['', Validators.required],
-      specialization: ['', Validators.required],
-      licenseNumber: ['', Validators.required],
-      consultationFee: [null],
-      acceptedInsurance: [[]],
-      isPrivatePractice: [false],
-      practiceName: [''],
-      hospitalName: ['', Validators.required],
-      isActive: [true],
-      clinicAddress: this.fb.group({
-        street: [''],
-        city: [''],
-        province: [''],
-        postalCode: [''],
-        country: ['']
+      doctorInfo: this.fb.group({
+        firstName: ['', Validators.required],
+        lastName: ['', Validators.required],
+        fullName: ['', Validators.required],
+        email: ['', [Validators.email]],
+        telephone: ['', Validators.required],
+        gender: ['', Validators.required],
+        specialization: ['', Validators.required],
+        licenseNumber: ['', Validators.required],
+        consultationFee: [null],
+        acceptedInsurance: [[]],
+        isPrivatePractice: [false],
+        practiceName: [''],
+        hospitalName: ['', Validators.required],
+        isActive: [true],
+        clinicAddress: this.fb.group({
+          street: [''],
+          city: [''],
+          province: [''],
+          postalCode: [''],
+          country: ['']
+        }),
+        hospitalAddress: this.fb.group({
+          street: [''],
+          city: [''],
+          province: [''],
+          postalCode: [''],
+          country: ['']
+        }),
+        bio: ['']
       }),
-      hospitalAddress: this.fb.group({
-        street: [''],
-        city: [''],
-        province: [''],
-        postalCode: [''],
-        country: ['']
-      }),
-      bio: ['']
-    }),
-  });
+    });
+  }
+
+  setupPrivatePracticeListener(): void {
+    this.profileForm.get('doctorInfo.isPrivatePractice')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(isPrivate => {
+        const practiceNameControl = this.profileForm.get('doctorInfo.practiceName');
+        const clinicAddressGroup = this.profileForm.get('doctorInfo.clinicAddress');
+
+        if (isPrivate) {
+          // Add validators when private practice is selected
+          practiceNameControl?.setValidators([Validators.required]);
+        } else {
+          // Remove validators and clear values when not private practice
+          practiceNameControl?.clearValidators();
+          practiceNameControl?.setValue('');
+          clinicAddressGroup?.reset();
+        }
+
+        practiceNameControl?.updateValueAndValidity();
+      });
   }
 
   // Form Array Getters
@@ -465,8 +497,8 @@ export class DoctorProfileSetupComponent implements OnInit {
     this.insuranceProvidersArray.push(new FormControl(value));
   }
 
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

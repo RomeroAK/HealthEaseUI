@@ -121,8 +121,9 @@ export interface DoctorSearchResult {
 export interface Appointment {
   id: string;
   patientId: string;
-  doctorId: string;
+  doctorId: string | number;
   appointmentDate: Date;
+  appointmentDateTime: number;
   startTime: string;
   endTime: string;
   type: 'initial' | 'follow_up' | 'emergency' | 'virtual';

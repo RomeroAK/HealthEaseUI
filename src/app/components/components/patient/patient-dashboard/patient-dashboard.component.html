@@ -1,267 +1,255 @@
+<!-- Patient Dashboard Component -->
 <div class="dashboard-container">
-  <!-- Navbar -->
-  <nav class="dashboard-navbar">
-    <div class="navbar-left">
-      <button class="nav-back-btn" (click)="goBack()" title="Go back">
-        <span class="back-icon">←</span>
-        <span class="back-text">Back</span>
-      </button>
-      <div class="navbar-brand">
-        <span class="brand-icon">🏥</span>
-        <span class="brand-text">HealthCare</span>
-      </div>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <i class="fas fa-heartbeat"></i>
+      <h1>Patient Portal</h1>
     </div>
-
-    <div class="navbar-center">
-      <h1 class="navbar-title">Patient Dashboard</h1>
-    </div>
-
-    <div class="navbar-right">
-      <button class="nav-profile-btn" (click)="viewProfile()" title="View Profile">
-        <span class="profile-icon">👤</span>
-        <span class="profile-text">Profile</span>
+    <div class="navbar-menu">
+      <span class="welcome-text">Welcome, {{ user?.name }}</span>
+      <button class="btn-profile" (click)="viewProfile()">
+        <i class="fas fa-user-circle"></i>
+        My Profile
       </button>
-
-      <div class="user-info">
-        <div class="user-avatar">
-          {{ username }}
-        </div>
-        <span class="username">{{ username }}</span>
-      </div>
+      <button class="btn-logout" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </button>
     </div>
   </nav>
 
-  <!-- Loading State -->
-  <div *ngIf="loading" class="loading-container">
-    <div class="spinner"></div>
-    <p>Loading dashboard...</p>
-  </div>
+  <!-- Main Content -->
+  <div class="dashboard-content">
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-container">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Loading dashboard...</p>
+    </div>
 
-  <!-- Error State -->
-  <div *ngIf="error && !loading" class="error-container">
-    <p class="error-message">{{ error }}</p>
-    <button (click)="loadDashboardData()" class="retry-btn">Retry</button>
-  </div>
-
-  <!-- Dashboard Content -->
-  <div *ngIf="!loading && !error" class="dashboard-content">
-
-    <!-- Appointments Section -->
-    <section class="appointments-section">
-      <div class="section-header">
-        <h2>Your Appointments</h2>
-        <span class="count-badge">{{ appointments.length }}</span>
-      </div>
-
-      <div *ngIf="appointments.length === 0" class="empty-state">
-        <p>No appointments scheduled yet.</p>
-      </div>
-
-      <div class="appointments-list">
-        <div *ngFor="let appointment of appointments" class="appointment-card">
-          <div class="appointment-header">
-            <div class="appointment-date">
-              <span class="date-icon">📅</span>
-              <span>{{ formatDate(appointment.appointmentDate) }}</span>
-            </div>
-            <span class="status-badge" [ngClass]="getAppointmentStatusClass(appointment.status)">
-              {{ appointment.status }}
-            </span>
+    <!-- Dashboard Content -->
+    <div *ngIf="!isLoading" class="content-wrapper">
+      <!-- Statistics Cards -->
+      <div class="stats-section">
+        <div class="stat-card">
+          <div class="stat-icon appointments">
+            <i class="fas fa-calendar-check"></i>
           </div>
-
-          <div class="appointment-body">
-            <div class="doctor-info">
-              <h3>Dr. {{ appointment.doctor.fullName }}</h3>
-              <p class="specialization">{{ appointment.doctor.specialization }}</p>
-            </div>
-
-            <div class="appointment-details">
-              <p><strong>Type:</strong> {{ appointment.appointmentType }}</p>
-              <p><strong>Reason:</strong> {{ appointment.reason }}</p>
-            </div>
+          <div class="stat-info">
+            <h3>{{ appointments.length }}</h3>
+            <p>Total Appointments</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon upcoming">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stat-info">
+            <h3>{{ getUpcomingAppointments() }}</h3>
+            <p>Upcoming Appointments</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon doctors">
+            <i class="fas fa-user-md"></i>
+          </div>
+          <div class="stat-info">
+            <h3>{{ doctors.length }}</h3>
+            <p>Available Doctors</p>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- Doctors Section -->
-    <section class="doctors-section">
-      <div class="section-header">
-        <h2>Available Doctors</h2>
-        <span class="count-badge">{{ doctors.length }}</span>
-      </div>
-
-      <!-- Search Bar -->
-      <div class="search-container">
-        <div class="search-controls">
-          <select [(ngModel)]="searchType" class="search-type-select">
-            <option value="all">All Doctors</option>
-            <option value="specialization">Search by Specialization</option>
-            <option value="license">Search by License Number</option>
-          </select>
-
-          <input
-            type="text"
-            [(ngModel)]="searchQuery"
-            placeholder="Enter search term..."
-            class="search-input"
-            (keyup.enter)="searchDoctors()"
-            [disabled]="searchType === 'all'"
-          />
-
-          <button
-            (click)="searchDoctors()"
-            class="search-btn"
-            [disabled]="isSearching || searchType === 'all'"
-          >
-            <span *ngIf="!isSearching">🔍 Search</span>
-            <span *ngIf="isSearching">Searching...</span>
-          </button>
-
-          <button
-            (click)="clearSearch()"
-            class="clear-btn"
-            *ngIf="searchQuery || searchType !== 'all'"
-          >
-            ✕ Clear
+      <!-- Appointments Section -->
+      <div class="section appointments-section">
+        <div class="section-header">
+          <h2>
+            <i class="fas fa-calendar-alt"></i>
+            Your Appointments
+          </h2>
+          <button class="btn-secondary" (click)="bookNewAppointment()">
+            <i class="fas fa-plus"></i>
+            Book Appointment
           </button>
         </div>
 
-        <div *ngIf="searchError" class="search-error">
-          {{ searchError }}
+        <!-- Empty State -->
+        <div *ngIf="appointments.length === 0" class="empty-state">
+          <i class="fas fa-calendar-times"></i>
+          <p>You have no appointments</p>
+          <button class="btn-primary-large" (click)="bookNewAppointment()">
+            <i class="fas fa-plus"></i>
+            Book Your First Appointment
+          </button>
+        </div>
+
+        <!-- Appointments Table -->
+        <div *ngIf="appointments.length > 0" class="table-container">
+          <table class="appointments-table">
+            <thead>
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Doctor</th>
+              <th>Specialization</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Fee</th>
+              <th>Reason</th>
+              <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let appointment of appointments">
+              <td>{{ formatDate(appointment.appointmentDate) }}</td>
+              <td>
+                  <span class="time-badge">
+                    {{ appointment.startTime }} - {{ appointment.endTime }}
+                  </span>
+              </td>
+              <td>
+                <div class="doctor-info">
+                  <div class="doctor-avatar">
+                    {{ getDoctorInitials(appointment.doctorName) }}
+                  </div>
+                  <span>{{ appointment.doctorName }}</span>
+                </div>
+              </td>
+              <td>{{ appointment.specialization || 'General Practice' }}</td>
+              <td>
+                  <span class="type-badge" [ngClass]="appointment.type">
+                    {{ appointment.type | titlecase }}
+                  </span>
+              </td>
+              <td>
+                  <span class="status-badge" [ngClass]="appointment.status">
+                    {{ appointment.status | titlecase }}
+                  </span>
+              </td>
+              <td class="fee-column">R{{ appointment.fee }}</td>
+              <td>{{ appointment.reason }}</td>
+              <td>
+                <div class="action-buttons">
+                  <button
+                    class="btn-icon"
+                    (click)="viewAppointmentDetails(appointment)"
+                    title="View Details"
+                  >
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button
+                    class="btn-icon btn-danger"
+                    (click)="cancelAppointment(appointment.id)"
+                    [disabled]="appointment.status === 'cancelled' || appointment.status === 'completed' || appointment.status === 'no_show'"
+                    title="Cancel Appointment"
+                  >
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
-      <div *ngIf="doctors.length === 0 && !isSearching" class="empty-state">
-        <p>No doctors available at the moment.</p>
-      </div>
-
-      <div class="doctors-grid">
-        <div *ngFor="let doctor of doctors" class="doctor-card">
-          <div class="doctor-header">
-            <div class="doctor-avatar">
-              {{ doctor.firstName.charAt(0) }}{{ doctor.lastName.charAt(0) }}
+      <!-- Doctors Section -->
+      <div class="section doctors-section">
+        <div class="section-header">
+          <h2>
+            <i class="fas fa-user-md"></i>
+            Find a Doctor
+          </h2>
+          <div class="search-filter-group">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                placeholder="Search by name or specialization..."
+                [(ngModel)]="searchTerm"
+                (input)="filterDoctors()"
+              />
             </div>
-            <div class="doctor-basic-info">
-              <h3>Dr. {{ doctor.fullName }}</h3>
-              <p class="specialization">{{ doctor.specialization }}</p>
-            </div>
+            <select class="filter-dropdown" [(ngModel)]="selectedSpecialization" (change)="filterDoctors()">
+              <option value="">All Specializations</option>
+              <option *ngFor="let spec of specializations" [value]="spec">{{ spec }}</option>
+            </select>
           </div>
+        </div>
 
-          <div class="doctor-body">
-            <div class="info-row">
-              <span class="label">Experience:</span>
-              <span class="value">{{ doctor.yearsOfExperience }} years</span>
+        <!-- Empty State -->
+        <div *ngIf="filteredDoctors.length === 0" class="empty-state">
+          <i class="fas fa-user-md-slash"></i>
+          <p>No doctors found matching your search</p>
+        </div>
+
+        <!-- Doctors Grid -->
+        <div *ngIf="filteredDoctors.length > 0" class="doctors-grid">
+          <div *ngFor="let doctor of filteredDoctors" class="doctor-card">
+            <div class="doctor-card-header">
+              <div class="doctor-avatar-large">
+                {{ getDoctorInitials(doctor.name) }}
+              </div>
+              <div class="doctor-header-info">
+                <h3>{{ doctor.name }}</h3>
+                <p class="specialization">{{ doctor.specialty }}</p>
+                <div class="rating">
+                  <i class="fas fa-star"></i>
+                  <span>{{ doctor.rating || '4.5' }}</span>
+                </div>
+              </div>
             </div>
-
-            <div class="info-row">
-              <span class="label">License:</span>
-              <span class="value">{{ doctor.licenseNumber }}</span>
+            <div class="doctor-card-body">
+              <div class="info-row">
+                <i class="fas fa-envelope"></i>
+                <span>{{ doctor.email }}</span>
+              </div>
+              <div class="info-row" *ngIf="doctor.telephone">
+                <i class="fas fa-phone"></i>
+                <span>{{ doctor.telephone }}</span>
+              </div>
+              <div class="info-row" *ngIf="doctor.hospitalName">
+                <i class="fas fa-hospital"></i>
+                <span>{{ doctor.hospitalName }}</span>
+              </div>
+              <div class="info-row" *ngIf="doctor.consultationFee">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>R{{ doctor.consultationFee }} per consultation</span>
+              </div>
+              <div class="info-row" *ngIf="doctor.acceptedInsurance">
+                <i class="fas fa-shield-alt"></i>
+                <span>{{ doctor.acceptedInsurance }}</span>
+              </div>
             </div>
-
-            <div class="info-row">
-              <span class="label">Practice:</span>
-              <span class="value">{{ doctor.practiceName || 'N/A' }}</span>
+            <div class="doctor-card-footer">
+              <button class="btn-view" (click)="viewDoctorProfile(doctor)">
+                <i class="fas fa-info-circle"></i>
+                View Profile
+              </button>
+              <button class="btn-book" (click)="bookAppointmentWithDoctor(doctor)">
+                <i class="fas fa-calendar-plus"></i>
+                Book
+              </button>
             </div>
-
-            <div class="info-row">
-              <span class="label">Type:</span>
-              <span class="value">{{ doctor.practiceType }}</span>
-            </div>
-
-            <div class="info-row">
-              <span class="label">Phone:</span>
-              <span class="value">{{ doctor.phoneNumber }}</span>
-            </div>
-
-            <div class="info-row">
-              <span class="label">Email:</span>
-              <span class="value">{{ doctor.email }}</span>
-            </div>
-
-            <div *ngIf="doctor.bio" class="doctor-bio">
-              <p>{{ doctor.bio }}</p>
-            </div>
-
-            <div *ngIf="doctor.qualifications && doctor.qualifications.length > 0" class="qualifications">
-              <strong>Qualifications:</strong>
-              <ul>
-                <li *ngFor="let qual of doctor.qualifications">{{ qual }}</li>
-              </ul>
-            </div>
-
-            <div class="doctor-status">
-              <span *ngIf="doctor.isActive" class="active-badge">✓ Active</span>
-              <span *ngIf="!doctor.isActive" class="inactive-badge">Inactive</span>
-            </div>
-          </div>
-
-          <div class="doctor-footer">
-            <button class="btn-book" (click)="bookAppointment(doctor)">Book Appointment</button>
-            <button class="btn-view">View Profile</button>
           </div>
         </div>
       </div>
-    </section>
-
+    </div>
   </div>
 
-  <!-- Floating Chatbot Button -->
-  <button class="chatbot-float-btn" (click)="toggleChatbot()" *ngIf="!isChatbotOpen">
-    <span class="chatbot-icon">💬</span>
-    <span class="chatbot-badge">AI</span>
+  <!-- Floating AI Assistant Button -->
+  <button class="ai-button" (click)="openAiAssistant()" *ngIf="!showAiChat">
+    <i class="fas fa-robot"></i>
+    AI Assistant
   </button>
 
-  <!-- Chatbot Pop-up -->
-  <div class="chatbot-popup" *ngIf="isChatbotOpen">
-    <div class="chatbot-header">
-      <div class="chatbot-title">
-        <span class="chatbot-avatar">🤖</span>
-        <div>
-          <h3>AI Health Assistant</h3>
-          <p class="chatbot-status">Online</p>
-        </div>
-      </div>
-      <button class="chatbot-close-btn" (click)="closeChatbot()">✕</button>
-    </div>
-
-    <div class="chatbot-body">
-      <div *ngFor="let message of chatMessages"
-           [ngClass]="message.sender === 'user' ? 'message-user' : 'message-bot'"
-           class="chat-message">
-        <div class="message-content">
-          <p>{{ message.text }}</p>
-          <span class="message-time">{{ formatMessageTime(message.timestamp) }}</span>
-        </div>
-      </div>
-
-      <div *ngIf="isChatbotLoading" class="message-bot chat-message">
-        <div class="message-content">
-          <div class="typing-indicator">
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="chatbot-footer">
-      <input
-        type="text"
-        [(ngModel)]="userMessage"
-        placeholder="Type your message..."
-        class="chatbot-input"
-        (keyup.enter)="sendMessage()"
-        [disabled]="isChatbotLoading"
-      />
-      <button
-        class="chatbot-send-btn"
-        (click)="sendMessage()"
-        [disabled]="isChatbotLoading || !userMessage.trim()"
-      >
-        ➤
+  <!-- AI Chat Modal Overlay -->
+  <div class="ai-chat-overlay" *ngIf="showAiChat" (click)="closeAiAssistant()">
+    <div class="ai-chat-modal" (click)="$event.stopPropagation()">
+      <button class="close-chat-btn" (click)="closeAiAssistant()" title="Close AI Assistant">
+        <i class="fas fa-times"></i>
       </button>
+      <app-ai-agent></app-ai-agent>
     </div>
   </div>
 </div>

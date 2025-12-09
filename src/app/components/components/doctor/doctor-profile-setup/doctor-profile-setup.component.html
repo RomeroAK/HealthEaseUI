@@ -10,7 +10,7 @@
       <label>First Name</label>
       <input formControlName="firstName" type="text" />
       <div *ngIf="profileForm.get('doctorInfo.firstName')?.invalid && profileForm.get('doctorInfo.firstName')?.touched">
-        <small>First name is required (2–50 characters).</small>
+        <small>First name is required (2-50 characters).</small>
       </div>
 
       <label>Last Name</label>
@@ -42,7 +42,15 @@
       <legend>Professional Details</legend>
 
       <label>Specialization</label>
-      <input formControlName="specialization" type="text" />
+      <select formControlName="specialization">
+        <option value="">Select Specialization</option>
+        <option *ngFor="let spec of specializations" [value]="spec.name">
+          {{ spec.name }} ({{ spec.category }})
+        </option>
+      </select>
+      <div *ngIf="profileForm.get('doctorInfo.specialization')?.invalid && profileForm.get('doctorInfo.specialization')?.touched">
+        <small>Please select a specialization.</small>
+      </div>
 
       <label>License Number</label>
       <input formControlName="licenseNumber" type="text" />
@@ -51,33 +59,42 @@
       <input formControlName="consultationFee" type="number" />
 
       <label>Accepted Insurance</label>
-      <input formControlName="acceptedInsurance" type="text" placeholder="Comma-separated list" />
+      <select formControlName="acceptedInsurance" multiple size="6">
+        <option *ngFor="let insurance of insuranceProviders" [value]="insurance">
+          {{ insurance }}
+        </option>
+      </select>
+      <small style="color: #666; margin-top: 0.25rem;">Hold Ctrl (Windows) or Cmd (Mac) to select multiple options</small>
 
       <label>Private Practice</label>
       <input type="checkbox" formControlName="isPrivatePractice" />
 
-      <label>Practice Name</label>
-      <input formControlName="practiceName" type="text" />
+      <!-- Clinic Details - Only shown when Private Practice is checked -->
+      <div *ngIf="profileForm.get('doctorInfo.isPrivatePractice')?.value">
+        <label>Practice Name</label>
+        <input formControlName="practiceName" type="text" />
+
+        <!-- Clinic Address -->
+        <fieldset style="margin-top: 1rem;">
+          <legend>Clinic Address</legend>
+          <div formGroupName="clinicAddress">
+            <label>Street</label>
+            <input formControlName="street" type="text" />
+            <label>City</label>
+            <input formControlName="city" type="text" />
+            <label>Province</label>
+            <input formControlName="province" type="text" />
+            <label>Postal Code</label>
+            <input formControlName="postalCode" type="text" />
+          </div>
+        </fieldset>
+      </div>
 
       <label>Hospital Name</label>
       <input formControlName="hospitalName" type="text" />
     </fieldset>
 
-    <!-- Addresses -->
-    <fieldset>
-      <legend>Clinic Address</legend>
-      <div formGroupName="clinicAddress">
-        <label>Street</label>
-        <input formControlName="street" type="text" />
-        <label>City</label>
-        <input formControlName="city" type="text" />
-        <label>Province</label>
-        <input formControlName="province" type="text" />
-        <label>Postal Code</label>
-        <input formControlName="postalCode" type="text" />
-      </div>
-    </fieldset>
-
+    <!-- Hospital Address -->
     <fieldset>
       <legend>Hospital Address</legend>
       <div formGroupName="hospitalAddress">
@@ -103,9 +120,6 @@
       <input type="checkbox" formControlName="isActive" />
     </fieldset>
   </div>
-
-  <button class="btn btn-light text-danger fw-bold" (click)="logout()">Logout</button>
-
 
   <button
     type="submit"

@@ -58,6 +58,18 @@ export interface AppointmentSlot {
   available: boolean;
 }
 
+export interface AppointmentBookingRequest {
+  id?: number;
+  patientId: number;
+  doctorId: number | string;
+  appointmentDateTime: number; // Format: "yyyy-MM-dd"
+  appointmentType: 'initial' | 'follow_up' | 'emergency' | 'virtual';
+  status: string; // e.g., 'pending', 'confirmed', 'cancelled', 'completed'
+  doctorName: string;
+  consultationFee: number;
+  reason: string;
+}
+
 export interface AppointmentRescheduleRequest {
   newDateTime: string;
   reason?: string;

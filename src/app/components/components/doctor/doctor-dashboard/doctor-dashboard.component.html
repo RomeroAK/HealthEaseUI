@@ -1,1 +1,187 @@
-<button class="btn btn-light text-danger fw-bold" (click)="logout()">Logout</button>
+
+<!-- Doctor Dashboard Component -->
+<div class="dashboard-container">
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <i class="fas fa-stethoscope"></i>
+      <h1>Doctor Portal</h1>
+    </div>
+    <div class="navbar-menu">
+      <span class="welcome-text">Welcome, Dr. {{ doctorName }}</span>
+      <button class="btn-profile" (click)="viewProfile()">
+        <i class="fas fa-user-circle"></i>
+        My Profile
+      </button>
+      <button class="btn-logout" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="dashboard-content">
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-container">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Loading dashboard...</p>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div *ngIf="!isLoading" class="content-wrapper">
+      <!-- Statistics Cards -->
+      <div class="stats-section">
+        <div class="stat-card">
+          <div class="stat-icon appointments">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <div class="stat-info">
+            <h3>{{ upcomingAppointments.length }}</h3>
+            <p>Upcoming Appointments</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon patients">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="stat-info">
+            <h3>{{ patients.length }}</h3>
+            <p>Total Patients</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon today">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="stat-info">
+            <h3>{{ getTodayAppointments() }}</h3>
+            <p>Today's Appointments</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Appointments Section -->
+      <div class="section appointments-section">
+        <div class="section-header">
+          <h2>
+            <i class="fas fa-calendar-alt"></i>
+            Upcoming Appointments
+          </h2>
+          <button class="btn-secondary" (click)="refreshAppointments()">
+            <i class="fas fa-sync-alt"></i>
+            Refresh
+          </button>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="upcomingAppointments.length === 0" class="empty-state">
+          <i class="fas fa-calendar-times"></i>
+          <p>No upcoming appointments</p>
+        </div>
+
+        <!-- Appointments List -->
+        <div *ngIf="upcomingAppointments.length > 0" class="appointments-list">
+          <div *ngFor="let appointment of upcomingAppointments" class="appointment-card">
+            <div class="appointment-date">
+              <div class="date-day">{{ formatDay(appointment.appointmentDate) }}</div>
+              <div class="date-month">{{ formatMonth(appointment.appointmentDate) }}</div>
+            </div>
+            <div class="appointment-details">
+              <h3>{{ appointment}}</h3>
+              <p class="appointment-time">
+                <i class="fas fa-clock"></i>
+                {{ formatTime(appointment.appointmentDate.toDateString()) }}
+              </p>
+              <p class="appointment-type">
+                <i class="fas fa-notes-medical"></i>
+                {{ appointment.type }}
+              </p>
+              <p class="appointment-reason" *ngIf="appointment.reason">
+                <i class="fas fa-info-circle"></i>
+                {{ appointment.reason }}
+              </p>
+            </div>
+            <div class="appointment-actions">
+              <span class="status-badge" [ngClass]="appointment.status">
+                {{ appointment.status }}
+              </span>
+              <button class="btn-small btn-primary" (click)="viewAppointmentDetails(appointment)">
+                <i class="fas fa-eye"></i>
+                View
+              </button>
+              <button class="btn-small btn-success" (click)="startConsultation(appointment)">
+                <i class="fas fa-video"></i>
+                Start
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patients Section -->
+      <div class="section patients-section">
+        <div class="section-header">
+          <h2>
+            <i class="fas fa-user-injured"></i>
+            My Patients
+          </h2>
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input
+              type="text"
+              placeholder="Search patients..."
+              [(ngModel)]="searchTerm"
+              (input)="filterPatients()"
+            />
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="filteredPatients.length === 0" class="empty-state">
+          <i class="fas fa-user-slash"></i>
+          <p>No patients found</p>
+        </div>
+
+        <!-- Patients Table -->
+        <div *ngIf="filteredPatients.length > 0" class="patients-table-container">
+          <table class="patients-table">
+            <thead>
+            <tr>
+              <th>Patient Name</th>
+              <th>Age</th>
+              <th>Gender</th>
+              <th>Contact</th>
+              <th>Last Visit</th>
+              <th>Next Appointment</th>
+              <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let patient of filteredPatients">
+              <td>
+                <div class="patient-name">
+                  <div class="patient-avatar">
+                    {{ getInitials(patient.firstName) }}
+                  </div>
+                  <span>{{ patient.firstName }}</span>
+                </div>
+              </td>
+              <td>{{ patient.gender }}</td>
+              <td>{{ patient.emergencyContacts }}</td>
+              <td>
+                <button class="btn-icon" (click)="viewPatientDetails(patient)" title="View Details">
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button class="btn-icon" (click)="viewMedicalHistory(patient)" title="Medical History">
+                  <i class="fas fa-file-medical"></i>
+                </button>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -45,7 +45,8 @@ export class LoginComponent implements OnInit {
       next: (response) => {
         this.loading = false;
         const userRole = response.user?.role.valueOf();
-        if (response.success && response.redirectTo ) {
+        if (response.success && response.redirectTo) {
+          console.log(userRole);
           if (userRole && userRole === 'PATIENT'){
             console.log('Redirecting to:', response.redirectTo);
             this.router.navigate(['patient', response.redirectTo]);
@@ -55,6 +56,7 @@ export class LoginComponent implements OnInit {
           }
         } else if (response.success) {
           // Fallback redirect if no redirectTo specified
+          console.log('redirecting');
           this.redirectBasedOnUser();
         } else {
           this.error = response.message || 'Login failed';
@@ -93,16 +95,16 @@ export class LoginComponent implements OnInit {
     const userType = this.authService.getUserType();
     switch (userType) {
       case 'patient':
-        this.router.navigate(['patient', '/patient-dashboard']);
+        this.router.navigate(['/patient-dashboard']);
         break;
       case 'doctor':
-        this.router.navigate(['doctor', '/doctor-dashboard']);
+        this.router.navigate(['/doctor-dashboard']);
         break;
       case 'admin':
         this.router.navigate(['/admin-dashboard']);
         break;
       default:
-        this.router.navigate(['/login']);
+        this.router.navigate(['/dashboard']);
     }
   }
 
@@ -117,18 +119,18 @@ export class LoginComponent implements OnInit {
     if (!currentUser.profileCompleted) {
       // Redirect to profile setup
       if (currentUser.role === 'patient') {
-        this.router.navigate(['patient', '/patient-profile-setup']);
+        this.router.navigate(['/patient-profile-setup']);
       } else if (currentUser.role === 'doctor') {
-        this.router.navigate(['doctor', '/doctor-profile-setup']);
+        this.router.navigate(['/doctor-profile-setup']);
       }
     } else {
       // Profile completed, go to dashboard
       if (currentUser.role === 'patient') {
-        this.router.navigate([ 'patient', '/patient-dashboard']);
+        this.router.navigate(['/patient-dashboard']);
       } else if (currentUser.role === 'doctor') {
-        this.router.navigate(['doctor', '/doctor-dashboard']);
+        this.router.navigate(['/doctor-dashboard']);
       } else {
-        this.router.navigate(['admin', '/admin-dashboard']);
+        this.router.navigate(['/admin-dashboard']);
       }
     }
   }

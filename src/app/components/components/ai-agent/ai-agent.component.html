@@ -1,1 +1,132 @@
-<p>ai-agent works!</p>
+<div class="ai-agent-container">
+  <div class="chat-header">
+    <div class="header-content">
+      <div class="header-left">
+        <i class="fas fa-robot"></i>
+        <div class="header-text">
+          <h2>AI Health Assistant</h2>
+          <span class="status-indicator">
+            <span class="status-dot"></span>
+            Online
+          </span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" (click)="clearChat()" title="Clear Chat">
+          <i class="fas fa-trash-alt"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-body" #messageContainer>
+    <div class="messages-container">
+      <div *ngFor="let message of messages"
+           class="message-wrapper"
+           [ngClass]="{'user-message': message.sender === 'user', 'bot-message': message.sender === 'bot'}">
+
+        <div class="message-avatar" *ngIf="message.sender === 'bot'">
+          <i class="fas fa-robot"></i>
+        </div>
+
+        <div class="message-content">
+          <div class="message-bubble" [ngClass]="getSeverityClass(message.severity)">
+            <p>{{ message.content }}</p>
+
+            <!-- Severity Badge -->
+            <div *ngIf="message.severity" class="severity-badge" [ngClass]="getSeverityClass(message.severity)">
+              <i class="fas fa-exclamation-circle"></i>
+              Severity: {{ message.severity }}
+            </div>
+
+            <!-- Home Remedies -->
+            <div *ngIf="message.homeRemedies && message.homeRemedies.length > 0" class="info-section">
+              <h4><i class="fas fa-home"></i> Home Remedies:</h4>
+              <ul>
+                <li *ngFor="let remedy of message.homeRemedies">{{ remedy }}</li>
+              </ul>
+            </div>
+
+            <!-- Doctor Recommendations -->
+            <div *ngIf="message.doctorRecommendations && message.doctorRecommendations.length > 0" class="info-section">
+              <h4><i class="fas fa-user-md"></i> Recommended Specialists:</h4>
+              <div class="doctor-cards">
+                <div *ngFor="let doctor of message.doctorRecommendations" class="doctor-card">
+                  <div class="doctor-info">
+                    <strong>{{ doctor.name }}</strong>
+                    <span class="doctor-specialty">{{ doctor.specialty }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Suggestions -->
+            <div *ngIf="message.suggestions && message.suggestions.length > 0" class="suggestions">
+              <p class="suggestions-label">Quick replies:</p>
+              <div class="suggestion-chips">
+                <button *ngFor="let suggestion of message.suggestions"
+                        class="suggestion-chip"
+                        (click)="useSuggestion(suggestion)">
+                  {{ suggestion }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <span class="message-timestamp">{{ message.timestamp | date: 'short' }}</span>
+        </div>
+
+        <div class="message-avatar" *ngIf="message.sender === 'user'">
+          <i class="fas fa-user"></i>
+        </div>
+      </div>
+
+      <!-- Loading indicator -->
+      <div *ngIf="isLoading" class="message-wrapper bot-message">
+        <div class="message-avatar">
+          <i class="fas fa-robot"></i>
+        </div>
+        <div class="message-content">
+          <div class="message-bubble loading">
+            <div class="typing-indicator">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-footer">
+    <div *ngIf="errorMessage" class="error-message">
+      <i class="fas fa-exclamation-triangle"></i>
+      {{ errorMessage }}
+    </div>
+
+    <div class="input-container">
+      <textarea
+        [(ngModel)]="userInput"
+        (keypress)="onKeyPress($event)"
+        placeholder="Type your health question here..."
+        rows="1"
+        [disabled]="isLoading"
+        class="message-input"></textarea>
+
+      <button
+        class="send-button"
+        (click)="sendMessage()"
+        [disabled]="!userInput.trim() || isLoading"
+        title="Send message">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+
+    <div class="footer-info">
+      <i class="fas fa-info-circle"></i>
+      <span>This AI assistant provides general health information. For medical emergencies, call emergency services.</span>
+    </div>
+  </div>
+</div>
+
