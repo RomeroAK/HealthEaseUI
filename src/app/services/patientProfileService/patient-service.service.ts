@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import {Observable, BehaviorSubject, throwError, forkJoin, of} from 'rxjs';
@@ -41,12 +42,12 @@ import {ApiResponseDto} from '../../model/ApiResponseDto';
 })
 export class PatientServiceService {
 
-  private apiUrl = 'http://localhost:8080/api/patients';
-  private apiDoctorUrl = 'http://localhost:8080/api/doctors';
+  private apiUrl = environment.apiUrl + '/patients';
+  private apiDoctorUrl = environment.apiUrl + '/doctors';
   private currentPatientSubject = new BehaviorSubject<Patient | null>(null);
   public currentPatient$ = this.currentPatientSubject.asObservable();
-  public currentPatientId = this.authService.currentUserIdValue;
-  private token = this.authService.getToken();
+  public get currentPatientId(): number | undefined { return this.authService.currentUserIdValue; }
+  
   // Cache for frequently accessed data
   private doctorsCache: Map<string, Doctor> = new Map();
   private appointmentsCache: Appointment[] = [];
@@ -62,23 +63,15 @@ export class PatientServiceService {
   }
 
   private getHeaders(): HttpHeaders {
-    const token = this.authService.getToken();
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: token ? `Bearer ${token}` : ''
-    });
+    return new HttpHeaders();
   }
 
   private getMultipartHeaders(): HttpHeaders {
-    const token = this.authService.getToken();
-    return new HttpHeaders({
-      Authorization: token ? `Bearer ${token}` : '',
-      'Content-Type': 'application/json'
-    });
+    return new HttpHeaders();
   }
 
   private handleError(error: any): Observable<never> {
-    console.error('Patient service error:', error);
+
     return throwError(error);
   }
 
@@ -94,7 +87,7 @@ export class PatientServiceService {
           this.currentPatientSubject.next(patient);
         },
         error: (error) => {
-          console.error('Error loading current patient:', error);
+
           this.currentPatientSubject.next(null);
         }
       });
@@ -119,7 +112,7 @@ export class PatientServiceService {
   }
 
   updateProfile(profileData: any): Observable<Patient> {
-    console.log('user id', this.currentPatientId);
+
     return this.http.put<Patient>(`${this.apiUrl}/${this.currentPatientId}/patient/profile`, profileData, {
       headers: this.getHeaders()
     }).pipe(
