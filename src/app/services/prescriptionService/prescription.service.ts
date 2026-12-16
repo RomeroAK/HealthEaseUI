@@ -23,6 +23,10 @@ export class PrescriptionService {
     private http: HttpClient,
     private authService: AuthService
   ) {
+    this.authService.currentUser$.subscribe(() => {
+      this.prescriptionsCache = [];
+      this.currentUserPrescriptionsSubject.next([]);
+    });
   }
 
   private getHeaders(): HttpHeaders {
