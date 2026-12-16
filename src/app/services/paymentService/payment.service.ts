@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable } from '@angular/core';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {AuthService} from '../authService/auth.service';
@@ -24,8 +25,8 @@ export interface Payment {
   providedIn: 'root'
 })
 export class PaymentService {
-  private apiUrl = 'http://localhost:8080/api/payments';
-  public currentUserId = this.authService.currentUserIdValue;
+  private apiUrl = environment.apiUrl + '/payments';
+  public get currentUserId(): number | undefined { return this.authService.currentUserIdValue; }
 
   constructor(
     private http: HttpClient,
@@ -33,15 +34,11 @@ export class PaymentService {
   ) {}
 
   private getHeaders(): HttpHeaders {
-    const token = this.authService.getToken();
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: token ? `Bearer ${token}` : ''
-    });
+    return new HttpHeaders();
   }
 
   private handleError(error: any): Observable<never> {
-    console.error('Payment service error:', error);
+
     return throwError(error);
   }
 
