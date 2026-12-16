@@ -28,12 +28,15 @@ export class DoctorService {
   private get currentDoctorId(): number | undefined { return this.authService.currentUserIdValue; }
 
   constructor(private http: HttpClient, private authService: AuthService) {
-    this.loadCurrentDoctor();
+    this.authService.currentUser$.subscribe(() => {
+      this.doctorsCache.clear();
+      this.currentDoctorSubject.next(null);
+    });
   }
 
   loadCurrentDoctor(): void {
     const currentUser = this.authService.currentUserValue;
-    if (currentUser && currentUser.role === 'doctor') {
+    if (currentUser && currentUser.role?.toLowerCase() === 'doctor') {
       this.getProfile().subscribe({
         next: (doctor) => {
           this.currentDoctorSubject.next(doctor);
