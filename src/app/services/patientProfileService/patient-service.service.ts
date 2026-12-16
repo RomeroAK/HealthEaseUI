@@ -1022,9 +1022,10 @@ getAppointmentById(appointmentId: string): Observable<Appointment> {
     });
   }
 
-  return this.http.get<Appointment>(`${this.apiUrl}/${this.currentPatientId}/patient/appointments/${appointmentId}`, {
+  return this.http.get<ApiResponseDto>(`${this.apiUrl}/${this.currentPatientId}/patient/appointments/${appointmentId}`, {
     headers: this.getHeaders()
   }).pipe(
+    map(response => this.unwrap<Appointment>(response)),
     catchError(this.handleError)
   );
 }
@@ -1550,7 +1551,9 @@ addPaymentMethod(paymentMethod: Omit<PaymentMethod, 'id' | 'createdAt' | 'update
 
     if (status) { params = params.set('status', status); }
 
-    return this.http.get<Appointment[]>(`${this.apiUrl}/${patientId}/appointments`, { params }).pipe(
+    return this.http.get<ApiResponseDto>(`${this.apiUrl}/service/${patientId}/patient/appointments/get-all`, { params }).pipe(
+      map(response => this.unwrap<Appointment[]>(response)),
+      map(appointments => status ? appointments.filter(a => a.status.toLowerCase() === status.toLowerCase()) : appointments),
       map(appointments => appointments.map(apt => ({
         ...apt,
         appointmentDate: new Date(apt.appointmentDate),
