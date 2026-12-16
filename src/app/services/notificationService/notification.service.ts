@@ -28,7 +28,12 @@ export class NotificationService {
   constructor(
     private http: HttpClient,
     private authService: AuthService
-  ) {}
+  ) {
+    this.authService.currentUser$.subscribe(() => {
+      this.notificationsSubject.next([]);
+      this.unreadCountSubject.next(0);
+    });
+  }
 
   private getHeaders(): HttpHeaders {
     return new HttpHeaders();
