@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable } from '@angular/core';
 import {Appointment} from '../../model/doctor.related.interfaces';
 import {BehaviorSubject, Observable, throwError} from 'rxjs';
@@ -9,10 +10,10 @@ import {catchError, tap} from 'rxjs/operators';
   providedIn: 'root'
 })
 export class AppointmentService {
-  private apiUrl = 'http://localhost:8080/api/appointments';
+  private apiUrl = environment.apiUrl + '/appointments';
   private currentUserAppointmentsSubject = new BehaviorSubject<Appointment[]>([]);
   public currentUserAppointments$ = this.currentUserAppointmentsSubject.asObservable();
-  public currentUserId = this.authService.currentUserIdValue;
+  public get currentUserId(): number | undefined { return this.authService.currentUserIdValue; }
   private appointmentsCache: Appointment[] = [];
 
   constructor(
@@ -21,15 +22,11 @@ export class AppointmentService {
   ) {}
 
   private getHeaders(): HttpHeaders {
-    const token = this.authService.getToken();
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: token ? `Bearer ${token}` : ''
-    });
+    return new HttpHeaders();
   }
 
   private handleError(error: any): Observable<never> {
-    console.error('Appointment service error:', error);
+
     return throwError(error);
   }
 
