@@ -1,7 +1,7 @@
 import { Injector } from '@angular/core';
 import { HttpRequest, HttpHandler, HttpResponse, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, throwError, Subject } from 'rxjs';
 import { AuthInterceptor } from './auth.interceptor';
 import { AuthService } from '../services/authService/auth.service';
 import { environment } from '../../environments/environment';
@@ -10,10 +10,13 @@ describe('AuthInterceptor', () => {
   let interceptor: AuthInterceptor;
   let auth: jasmine.SpyObj<AuthService>;
   let handler: jasmine.SpyObj<HttpHandler>;
+  let session: number;
   let router: jasmine.SpyObj<Router>;
   beforeEach(() => {
     auth = jasmine.createSpyObj('AuthService', ['getToken', 'refreshAccessToken', 'logout']);
     auth.getToken.and.returnValue('access');
+    session = 1;
+    Object.defineProperty(auth, 'sessionId', { get: () => session });
     router = jasmine.createSpyObj('Router', ['navigate']);
     handler = jasmine.createSpyObj('HttpHandler', ['handle']);
     handler.handle.and.returnValue(of(new HttpResponse({ status: 200 })));
@@ -43,5 +46,26 @@ describe('AuthInterceptor', () => {
     handler.handle.and.returnValue(throwError(new HttpErrorResponse({ status: 403 })));
     interceptor.intercept(new HttpRequest('GET', environment.apiUrl + '/patients/101'), handler).subscribe({ error: () => {} });
     expect(auth.refreshAccessToken).not.toHaveBeenCalled();
+  });
+  it('does not retry a previous session request using new credentials', () => {
+    const response = new Subject<any>();
+    handler.handle.and.returnValue(response);
+    interceptor.intercept(new HttpRequest('GET', environment.apiUrl + '/patients/101'), handler).subscribe({ error: () => {} });
+    session++;
+    auth.getToken.and.returnValue('new-user-token');
+    response.error(new HttpErrorResponse({ status: 401 }));
+    expect(handler.handle).toHaveBeenCalledTimes(1);
+    expect(auth.refreshAccessToken).not.toHaveBeenCalled();
+    expect(auth.logout).not.toHaveBeenCalled();
+  });
+  it('drops successful responses from a previous session', () => {
+    const response = new Subject<any>();
+    const received = jasmine.createSpy('received');
+    handler.handle.and.returnValue(response);
+    interceptor.intercept(new HttpRequest('GET', environment.apiUrl + '/patients/101'), handler).subscribe(received);
+    session++;
+    response.next(new HttpResponse({ status: 200 }));
+    response.complete();
+    expect(received).not.toHaveBeenCalled();
   });
 });
