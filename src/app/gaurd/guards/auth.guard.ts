@@ -1,52 +1,25 @@
 import { Injectable } from '@angular/core';
-import {ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
-import { Observable } from 'rxjs';
-import {AuthService} from '../../services/authService/auth.service';
+import { ActivatedRouteSnapshot, CanActivate, CanActivateChild, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { AuthService } from '../../services/authService/auth.service';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class AuthGuard implements CanActivate {
-  constructor(
-    private authService: AuthService,
-    private router: Router
-  ) {}
-
-  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
-    if (this.authService.isLoggedIn()) {
-      // Check if route requires specific role
-      const expectedRole = route.data?.role;
-      const currentUserRole = this.authService.getUserType();
-      if (expectedRole && currentUserRole?.toLowerCase() !== expectedRole.toLowerCase()) {
-        // Redirect to appropriate dashboard
-        this.redirectToDashboard();
-        return false;
-      }
-      return true;
+@Injectable({ providedIn: 'root' })
+export class AuthGuard implements CanActivate, CanActivateChild {
+  constructor(private authService: AuthService, private router: Router) {}
+  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
+    if (!this.authService.isLoggedIn()) {
+      this.authService.logout();
+      return this.router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
     }
-
-    // Not logged in, redirect to login page
-    // tslint:disable-next-line:no-debugger
-    console.log('login redirect 4');
-    this.router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
-    return false;
+    const expected = route.pathFromRoot.map(r => r.data.role).filter(Boolean)[0];
+    const actual = this.authService.getUserType()?.toLowerCase();
+    if (expected && actual !== expected.toLowerCase()) {
+      if (actual === 'patient') { return this.router.createUrlTree(['/patient/patient-dashboard']); }
+      if (actual === 'doctor') { return this.router.createUrlTree(['/doctor/doctor-dashboard']); }
+      return this.router.createUrlTree(['/login']);
+    }
+    return true;
   }
-  private redirectToDashboard(): void {
-    const userType = this.authService.getUserType();
-    switch (userType?.toLowerCase()) {
-      case 'patient':
-        console.log('login redirect 1');
-        this.router.navigate(['patient', '/patient-dashboard']);
-        break;
-      case 'doctor':
-        console.log('login redirect 2');
-        this.router.navigate(['/doctor-dashboard']);
-        break;
-      default:
-        // tslint:disable-next-line:no-debugger
-        debugger;
-        console.log('login redirect 3');
-        this.router.navigate(['/login']);
-    }
+  canActivateChild(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
+    return this.canActivate(route, state);
   }
 }
