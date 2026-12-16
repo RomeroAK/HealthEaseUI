@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable } from '@angular/core';
 import {catchError, tap} from 'rxjs/operators';
 import {BehaviorSubject, Observable, throwError} from 'rxjs';
@@ -37,10 +38,10 @@ export interface ChatbotResponse {
   providedIn: 'root'
 })
 export class ChatbotService {
-  private apiUrl = 'http://localhost:8080/api/chatbot';
+  private apiUrl = environment.apiUrl + '/chatbot';
   private currentSessionSubject = new BehaviorSubject<ChatSession | null>(null);
   public currentSession$ = this.currentSessionSubject.asObservable();
-  public currentUserId = this.authService.currentUserIdValue;
+  public get currentUserId(): number | undefined { return this.authService.currentUserIdValue; }
   private messagesCache: ChatMessage[] = [];
 
   constructor(
@@ -49,15 +50,11 @@ export class ChatbotService {
   ) {}
 
   private getHeaders(): HttpHeaders {
-    const token = this.authService.getToken();
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: token ? `Bearer ${token}` : ''
-    });
+    return new HttpHeaders();
   }
 
   private handleError(error: any): Observable<never> {
-    console.error('Chatbot service error:', error);
+
     return throwError(error);
   }
 
@@ -83,7 +80,7 @@ export class ChatbotService {
       { headers: this.getHeaders() }
     ).pipe(
       tap(response => {
-        console.log('API Response:', response);
+
       }),
       catchError(this.handleError)
     );
@@ -96,7 +93,7 @@ export class ChatbotService {
       { headers: this.getHeaders() }
     ).pipe(
       tap(response => {
-        console.log('API Response with History:', response);
+
       }),
       catchError(this.handleError)
     );
