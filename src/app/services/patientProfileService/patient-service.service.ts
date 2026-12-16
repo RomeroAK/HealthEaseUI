@@ -51,7 +51,7 @@ export class PatientServiceService {
   // Cache for frequently accessed data
   private doctorsCache: Map<string, Doctor> = new Map();
   private appointmentsCache: Appointment[] = [];
-  private medicalRecordsCache: null;
+  private medicalRecordsCache: null = null;
   private prescriptionsCache: Prescription[] = [];
   private patientsCache = new Map<string, Patient>();
 
@@ -59,7 +59,14 @@ export class PatientServiceService {
     private http: HttpClient,
     private authService: AuthService
   ) {
-    this.loadCurrentPatient();
+    this.authService.currentUser$.subscribe(() => {
+      this.doctorsCache.clear();
+      this.appointmentsCache = [];
+      this.prescriptionsCache = [];
+      this.patientsCache.clear();
+      this.medicalRecordsCache = null;
+      this.currentPatientSubject.next(null);
+    });
   }
 
   private getHeaders(): HttpHeaders {
@@ -81,7 +88,7 @@ export class PatientServiceService {
 
   loadCurrentPatient(): void {
     const currentUser = this.authService.currentUserValue;
-    if (currentUser && currentUser.role === 'patient') {
+    if (currentUser && currentUser.role?.toLowerCase() === 'patient') {
       this.getProfile().subscribe({
         next: (patient) => {
           this.currentPatientSubject.next(patient);
