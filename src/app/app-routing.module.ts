@@ -21,6 +21,7 @@ const routes: Routes = [
   {
     path: 'patient',
     canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
     data: {role: 'patient'},
     children: [
       {
@@ -69,6 +70,7 @@ const routes: Routes = [
     path: 'doctor',
     data: { role: 'doctor' },
     canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
     children: [
       {
         path: 'doctor-profile-setup',
