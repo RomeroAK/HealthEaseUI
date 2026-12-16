@@ -4,13 +4,13 @@ import {Appointment} from '../../model/doctor.related.interfaces';
 import {BehaviorSubject, Observable, throwError} from 'rxjs';
 import {HttpClient, HttpHeaders, HttpParams} from '@angular/common/http';
 import {AuthService} from '../authService/auth.service';
-import {catchError, tap} from 'rxjs/operators';
+import {catchError, tap, map} from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AppointmentService {
-  private apiUrl = environment.apiUrl + '/appointments';
+  private apiUrl = environment.apiUrl + '/patients';
   private currentUserAppointmentsSubject = new BehaviorSubject<Appointment[]>([]);
   public currentUserAppointments$ = this.currentUserAppointmentsSubject.asObservable();
   public get currentUserId(): number | undefined { return this.authService.currentUserIdValue; }
@@ -40,21 +40,23 @@ export class AppointmentService {
   // =======================
 
   bookAppointment(bookingData: any): Observable<Appointment> {
-    return this.http.post<Appointment>(
+    return this.http.post<{success: boolean; message: string; data: Appointment}>(
       `${this.apiUrl}/${this.currentUserId}/appointments/book`,
       bookingData,
       { headers: this.getHeaders() }
     ).pipe(
+      map(response => { if (!response.success || response.data == null) { throw new Error(response.message); } return response.data; }),
       tap(() => this.clearCache()),
       catchError(this.handleError)
     );
   }
 
   getAppointment(appointmentId: string): Observable<Appointment> {
-    return this.http.get<Appointment>(
-      `${this.apiUrl}/${this.currentUserId}/appointments/${appointmentId}`,
+    return this.http.get<{success: boolean; message: string; data: Appointment}>(
+      `${this.apiUrl}/${this.currentUserId}/patient/appointments/${appointmentId}`,
       { headers: this.getHeaders() }
     ).pipe(
+      map(response => { if (!response.success || response.data == null) { throw new Error(response.message); } return response.data; }),
       catchError(this.handleError)
     );
   }
@@ -63,10 +65,12 @@ export class AppointmentService {
     let params = new HttpParams();
     if (status) { params = params.set('status', status); }
 
-    return this.http.get<Appointment[]>(
-      `${this.apiUrl}/${this.currentUserId}/appointments`,
+    return this.http.get<{success: boolean; message: string; data: Appointment[]}>(
+      `${this.apiUrl}/service/${this.currentUserId}/patient/appointments/get-all`,
       { headers: this.getHeaders(), params }
     ).pipe(
+      map(response => { if (!response.success || response.data == null) { throw new Error(response.message); } return response.data; }),
+      map(appointments => status ? appointments.filter(a => a.status.toLowerCase() === status.toLowerCase()) : appointments),
       tap(appointments => {
         this.appointmentsCache = appointments;
         this.currentUserAppointmentsSubject.next(appointments);
@@ -76,10 +80,11 @@ export class AppointmentService {
   }
 
   getUpcomingAppointments(): Observable<Appointment[]> {
-    return this.http.get<Appointment[]>(
-      `${this.apiUrl}/${this.currentUserId}/appointments/upcoming`,
+    return this.http.get<{success: boolean; message: string; data: Appointment[]}>(
+      `${this.apiUrl}/${this.currentUserId}/patient/appointments/upcoming`,
       { headers: this.getHeaders() }
     ).pipe(
+      map(response => { if (!response.success || response.data == null) { throw new Error(response.message); } return response.data; }),
       catchError(this.handleError)
     );
   }
@@ -95,11 +100,12 @@ export class AppointmentService {
 
   cancelAppointment(appointmentId: string, reason?: string): Observable<Appointment> {
     const body = reason ? { reason } : {};
-    return this.http.put<Appointment>(
+    return this.http.put<{success: boolean; message: string; data: Appointment}>(
       `${this.apiUrl}/${this.currentUserId}/appointments/${appointmentId}/cancel`,
       body,
       { headers: this.getHeaders() }
     ).pipe(
+      map(response => { if (!response.success || response.data == null) { throw new Error(response.message); } return response.data; }),
       tap(() => this.clearCache()),
       catchError(this.handleError)
     );
@@ -136,6 +142,7 @@ export class AppointmentService {
 
   private clearCache(): void {
     this.appointmentsCache = [];
+    this.currentUserAppointmentsSubject.next([]);
   }
 
   formatAppointmentDateTime(appointment: Appointment): string {
