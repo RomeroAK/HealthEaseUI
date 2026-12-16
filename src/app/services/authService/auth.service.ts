@@ -28,6 +28,7 @@ export class AuthService {
     } catch { this.logout(); }
   }
 
+  get sessionId(): number { return this.sessionVersion; }
   get currentUserValue(): User | null { return this.currentUserSubject.value; }
   get currentUserIdValue(): number | undefined { return this.currentUserValue?.id; }
 
@@ -35,6 +36,7 @@ export class AuthService {
     return this.http.post<AuthResponse>(this.apiUrl + '/login', data).pipe(map(response => {
       if (response.success && response.user && response.token) {
         this.sessionVersion++;
+        this.refreshRequest = null;
         sessionStorage.setItem('currentUser', JSON.stringify(response.user));
         sessionStorage.setItem('token', response.token);
         this.refreshToken = response.refreshToken || null;
@@ -61,7 +63,7 @@ export class AuthService {
         sessionStorage.setItem('token', response.token);
         return response.token;
       }),
-      finalize(() => { this.refreshRequest = null; }),
+      finalize(() => { if (version === this.sessionVersion) { this.refreshRequest = null; } }),
       shareReplay(1)
     );
     return this.refreshRequest;
@@ -69,6 +71,7 @@ export class AuthService {
 
   logout(): void {
     this.sessionVersion++;
+    this.refreshRequest = null;
     this.refreshToken = null;
     sessionStorage.removeItem('currentUser');
     sessionStorage.removeItem('token');
