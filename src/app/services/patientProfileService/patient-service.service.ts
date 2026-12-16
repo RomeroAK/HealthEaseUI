@@ -77,6 +77,13 @@ export class PatientServiceService {
     return new HttpHeaders();
   }
 
+  private unwrap<T>(response: ApiResponseDto): T {
+    if (!response.success || response.data == null) {
+      throw new Error(response.message || 'API request failed');
+    }
+    return response.data as T;
+  }
+
   private handleError(error: any): Observable<never> {
 
     return throwError(error);
@@ -102,9 +109,10 @@ export class PatientServiceService {
   }
 
   getProfile(): Observable<Patient> {
-    return this.http.get<Patient>(`${this.apiUrl}/${this.currentPatientId}/patient/profile`, {
+    return this.http.get<ApiResponseDto>(`${this.apiUrl}/${this.currentPatientId}/patient/profile`, {
       headers: this.getHeaders()
     }).pipe(
+      map(response => this.unwrap<Patient>(response)),
       tap(patient => this.currentPatientSubject.next(patient)),
       catchError(this.handleError)
     );
@@ -120,9 +128,10 @@ export class PatientServiceService {
 
   updateProfile(profileData: any): Observable<Patient> {
 
-    return this.http.put<Patient>(`${this.apiUrl}/${this.currentPatientId}/patient/profile`, profileData, {
+    return this.http.put<ApiResponseDto>(`${this.apiUrl}/${this.currentPatientId}/patient/profile`, profileData, {
       headers: this.getHeaders()
     }).pipe(
+      map(response => this.unwrap<Patient>(response)),
       tap(patient => {
         this.currentPatientSubject.next(patient);
         this.clearCache(); // Clear cache when profile is updated
@@ -132,37 +141,41 @@ export class PatientServiceService {
   }
 
   updatePersonalInfo(personalInfo: any): Observable<Patient> {
-    return this.http.put<Patient>(`${this.apiUrl}/${this.currentPatientId}/patient/profile/personal`, personalInfo, {
+    return this.http.put<ApiResponseDto>(`${this.apiUrl}/${this.currentPatientId}/profile/personal`, personalInfo, {
       headers: this.getHeaders()
     }).pipe(
+      map(response => this.unwrap<Patient>(response)),
       tap(patient => this.currentPatientSubject.next(patient)),
       catchError(this.handleError)
     );
   }
 
   updateMedicalInfo(medicalInfo: any): Observable<Patient> {
-    return this.http.put<Patient>(`${this.apiUrl}/${this.currentPatientId}/patient/profile/medical`, medicalInfo, {
+    return this.http.put<ApiResponseDto>(`${this.apiUrl}/${this.currentPatientId}/profile/medical`, medicalInfo, {
       headers: this.getHeaders()
     }).pipe(
+      map(response => this.unwrap<Patient>(response)),
       tap(patient => this.currentPatientSubject.next(patient)),
       catchError(this.handleError)
     );
   }
 
   updateEmergencyContacts(contacts: EmergencyContact[]): Observable<Patient> {
-    return this.http.put<Patient>(`${this.apiUrl}/${this.currentPatientId}/patient/profile/emergency-contacts`,
+    return this.http.put<ApiResponseDto>(`${this.apiUrl}/${this.currentPatientId}/profile/emergency-contacts`,
       { emergencyContacts: contacts }, {
         headers: this.getHeaders()
       }).pipe(
+      map(response => this.unwrap<Patient>(response)),
       tap(patient => this.currentPatientSubject.next(patient)),
       catchError(this.handleError)
     );
   }
 
   updateInsuranceInfo(insurance: Insurance): Observable<Patient> {
-    return this.http.put<Patient>(`${this.apiUrl}/${this.currentPatientId}/patient/profile/insurance`, insurance, {
+    return this.http.put<ApiResponseDto>(`${this.apiUrl}/${this.currentPatientId}/profile/insurance`, insurance, {
       headers: this.getHeaders()
     }).pipe(
+      map(response => this.unwrap<Patient>(response)),
       tap(patient => this.currentPatientSubject.next(patient)),
       catchError(this.handleError)
     );
@@ -982,7 +995,7 @@ getRecommendedDoctors(): Observable<DoctorSearchResult[]> {
     if (limit) { params = params.set('limit', limit.toString()); }
     if (offset) { params = params.set('offset', offset.toString()); }
 
-    return this.http.get<ApiResponseDto>(`${this.apiUrl}/${this.currentPatientId}/patient/appointments`, {
+    return this.http.get<ApiResponseDto>(`${this.apiUrl}/service/${this.currentPatientId}/patient/appointments/get-all`, {
       headers: this.getHeaders(),
       params
     }).pipe(
@@ -1017,9 +1030,10 @@ getAppointmentById(appointmentId: string): Observable<Appointment> {
 }
 
 getUpcomingAppointments(): Observable<Appointment[]> {
-  return this.http.get<Appointment[]>(`${this.apiUrl}/${this.currentPatientId}/patient/appointments/upcoming`, {
+  return this.http.get<ApiResponseDto>(`${this.apiUrl}/${this.currentPatientId}/patient/appointments/upcoming`, {
     headers: this.getHeaders()
   }).pipe(
+      map(response => this.unwrap<Appointment[]>(response)),
     catchError(this.handleError)
   );
 }
@@ -1053,9 +1067,10 @@ getDoctorAvailableSlots(doctorId: string, date: string): Observable<AppointmentS
     consultationFee: any;
     status: string
   }): Observable<Appointment> {
-  return this.http.post<Appointment>(`${this.apiUrl}/${this.currentPatientId}/patient/appointments/book`, bookingRequest, {
+  return this.http.post<ApiResponseDto>(`${this.apiUrl}/${this.currentPatientId}/appointments/book`, bookingRequest, {
     headers: this.getHeaders()
   }).pipe(
+      map(response => this.unwrap<Appointment>(response)),
     tap(() => this.clearAppointmentsCache()),
     catchError(this.handleError)
   );
