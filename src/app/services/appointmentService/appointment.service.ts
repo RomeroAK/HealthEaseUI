@@ -19,7 +19,12 @@ export class AppointmentService {
   constructor(
     private http: HttpClient,
     private authService: AuthService
-  ) {}
+  ) {
+    this.authService.currentUser$.subscribe(() => {
+      this.appointmentsCache = [];
+      this.currentUserAppointmentsSubject.next([]);
+    });
+  }
 
   private getHeaders(): HttpHeaders {
     return new HttpHeaders();
