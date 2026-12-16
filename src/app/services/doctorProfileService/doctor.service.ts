@@ -125,4 +125,12 @@ export class DoctorService {
      catchError(this.handleError)
    );
   }
+  updateAppointmentStatus(appointmentId: string | number, action: 'accept' | 'complete' | 'cancel'): Observable<Appointment> {
+    return this.http.put<ApiResponseDto>(`${this.apiUrl}/service/${this.currentDoctorId}/doctor/appointments/${appointmentId}/${action}`, {}).pipe(
+      map(response => {
+        if (!response.success || !response.data) { throw new Error(response.message); }
+        return response.data as Appointment;
+      })
+    );
+  }
 }
