@@ -90,18 +90,13 @@ export class AppointmentService {
   }
 
   getPastAppointments(): Observable<Appointment[]> {
-    return this.http.get<Appointment[]>(
-      `${this.apiUrl}/${this.currentUserId}/appointments/past`,
-      { headers: this.getHeaders() }
-    ).pipe(
-      catchError(this.handleError)
-    );
+    return this.getUserAppointments().pipe(map(items => items.filter(item => !this.isUpcoming(item))));
   }
 
   cancelAppointment(appointmentId: string, reason?: string): Observable<Appointment> {
     const body = reason ? { reason } : {};
     return this.http.put<{success: boolean; message: string; data: Appointment}>(
-      `${this.apiUrl}/${this.currentUserId}/appointments/${appointmentId}/cancel`,
+      `${this.apiUrl}/${this.currentUserId}/patient/appointments/${appointmentId}/cancel`,
       body,
       { headers: this.getHeaders() }
     ).pipe(
@@ -146,12 +141,12 @@ export class AppointmentService {
   }
 
   formatAppointmentDateTime(appointment: Appointment): string {
-    const date = new Date(appointment.appointmentDate);
-    return `${date.toLocaleDateString()} at ${appointment.startTime}`;
+    const date = new Date(appointment.appointmentDateTime);
+    return `${date.toLocaleDateString()} at ${date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}`;
   }
 
   isUpcoming(appointment: Appointment): boolean {
-    const appointmentDate = new Date(`${appointment.appointmentDate} ${appointment.startTime}`);
+    const appointmentDate = new Date(appointment.appointmentDateTime);
     return appointmentDate > new Date();
   }
 
@@ -163,6 +158,6 @@ export class AppointmentService {
       CANCELLED: '#EF4444',
       NO_SHOW: '#F59E0B'
     };
-    return colors[status] || '#7f8c8d';
+    return colors[status.toUpperCase()] || '#7f8c8d';
   }
 }
