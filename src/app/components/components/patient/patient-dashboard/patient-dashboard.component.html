@@ -36,7 +36,7 @@
             <i class="fas fa-calendar-check"></i>
           </div>
           <div class="stat-info">
-            <h3>{{ appointments.length }}</h3>
+            <h3>{{ appointmentsError ? 'Unavailable' : appointments.length }}</h3>
             <p>Total Appointments</p>
           </div>
         </div>
@@ -45,7 +45,7 @@
             <i class="fas fa-clock"></i>
           </div>
           <div class="stat-info">
-            <h3>{{ getUpcomingAppointments() }}</h3>
+            <h3>{{ appointmentsError ? 'Unavailable' : getUpcomingAppointments() }}</h3>
             <p>Upcoming Appointments</p>
           </div>
         </div>
@@ -54,7 +54,7 @@
             <i class="fas fa-user-md"></i>
           </div>
           <div class="stat-info">
-            <h3>{{ doctors.length }}</h3>
+            <h3>{{ doctorsError ? 'Unavailable' : doctors.length }}</h3>
             <p>Available Doctors</p>
           </div>
         </div>
@@ -74,7 +74,8 @@
         </div>
 
         <!-- Empty State -->
-        <div *ngIf="appointments.length === 0" class="empty-state">
+        <p *ngIf="appointmentsError" role="alert">Appointments could not be loaded. Please try again.</p>
+        <div *ngIf="!appointmentsError && appointments.length === 0" class="empty-state">
           <i class="fas fa-calendar-times"></i>
           <p>You have no appointments</p>
           <button class="btn-primary-large" (click)="bookNewAppointment()">
@@ -115,7 +116,7 @@
                   <span>{{ appointment.doctorName }}</span>
                 </div>
               </td>
-              <td>{{ appointment.specialization || 'General Practice' }}</td>
+              <td>{{ appointment.specialization || 'Not provided' }}</td>
               <td>
                   <span class="type-badge" [ngClass]="appointment.type">
                     {{ appointment.type | titlecase }}
@@ -178,7 +179,8 @@
         </div>
 
         <!-- Empty State -->
-        <div *ngIf="filteredDoctors.length === 0" class="empty-state">
+        <p *ngIf="doctorsError" role="alert">Doctors could not be loaded. Please try again.</p>
+        <div *ngIf="!doctorsError && filteredDoctors.length === 0" class="empty-state">
           <i class="fas fa-user-md-slash"></i>
           <p>No doctors found matching your search</p>
         </div>
@@ -195,7 +197,7 @@
                 <p class="specialization">{{ doctor.specialty }}</p>
                 <div class="rating">
                   <i class="fas fa-star"></i>
-                  <span>{{ doctor.rating || '4.5' }}</span>
+                  <span>{{ doctor.rating == null ? 'Not rated' : doctor.rating }}</span>
                 </div>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable } from '@angular/core';
 import {BehaviorSubject, Observable, throwError} from 'rxjs';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
@@ -17,28 +18,29 @@ export interface Notification {
   providedIn: 'root'
 })
 export class NotificationService {
-  private apiUrl = 'http://localhost:8080/api/notifications';
+  private apiUrl = environment.apiUrl + '/notifications';
   private notificationsSubject = new BehaviorSubject<Notification[]>([]);
   private unreadCountSubject = new BehaviorSubject<number>(0);
   public notifications$ = this.notificationsSubject.asObservable();
   public unreadCount$ = this.unreadCountSubject.asObservable();
-  public currentUserId = this.authService.currentUserIdValue;
+  public get currentUserId(): number | undefined { return this.authService.currentUserIdValue; }
 
   constructor(
     private http: HttpClient,
     private authService: AuthService
-  ) {}
-
-  private getHeaders(): HttpHeaders {
-    const token = this.authService.getToken();
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: token ? `Bearer ${token}` : ''
+  ) {
+    this.authService.currentUser$.subscribe(() => {
+      this.notificationsSubject.next([]);
+      this.unreadCountSubject.next(0);
     });
   }
 
+  private getHeaders(): HttpHeaders {
+    return new HttpHeaders();
+  }
+
   private handleError(error: any): Observable<never> {
-    console.error('Notification service error:', error);
+
     return throwError(error);
   }
 

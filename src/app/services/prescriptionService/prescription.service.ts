@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable } from '@angular/core';
 import {AuthService} from '../authService/auth.service';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
@@ -12,28 +13,28 @@ import {Prescription} from '../../model/user.model';
 })
 export class PrescriptionService {
 
-  private apiUrl = 'http://localhost:8080/api/prescriptions';
+  private apiUrl = environment.apiUrl + '/prescriptions';
   private currentUserPrescriptionsSubject = new BehaviorSubject<Prescription[]>([]);
   public currentUserPrescriptions$ = this.currentUserPrescriptionsSubject.asObservable();
-  public currentUserId = this.authService.currentUserIdValue;
+  public get currentUserId(): number | undefined { return this.authService.currentUserIdValue; }
   private prescriptionsCache: Prescription[] = [];
 
   constructor(
     private http: HttpClient,
     private authService: AuthService
   ) {
-  }
-
-  private getHeaders(): HttpHeaders {
-    const token = this.authService.getToken();
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: token ? `Bearer ${token}` : ''
+    this.authService.currentUser$.subscribe(() => {
+      this.prescriptionsCache = [];
+      this.currentUserPrescriptionsSubject.next([]);
     });
   }
 
+  private getHeaders(): HttpHeaders {
+    return new HttpHeaders();
+  }
+
   private handleError(error: any): Observable<never> {
-    console.error('Prescription service error:', error);
+
     return throwError(error);
   }
 

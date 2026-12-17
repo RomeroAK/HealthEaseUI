@@ -17,6 +17,8 @@ export class PatientDashboardComponent implements OnInit, OnDestroy {
   doctors: any[] = [];
   filteredDoctors: any[] = [];
   isLoading = true;
+  appointmentsError = false;
+  doctorsError = false;
   searchTerm = '';
   selectedSpecialization = '';
   specializations: string[] = [];
@@ -50,6 +52,7 @@ export class PatientDashboardComponent implements OnInit, OnDestroy {
 
   // Load appointments
   loadAppointments(): void {
+    this.appointmentsError = false;
     if (this.user?.id) {
       this.patientService.getAppointments(this.user.id)
         .pipe(takeUntil(this.destroy$))
@@ -61,19 +64,21 @@ export class PatientDashboardComponent implements OnInit, OnDestroy {
             this.isLoading = false;
           },
           error: (error) => {
-            console.error('Error loading appointments:', error);
+            this.appointmentsError = true;
             this.isLoading = false;
-            // Load mock data for development
-            this.loadMockAppointments();
+            this.appointments = [];
           }
         });
     } else {
-      this.loadMockAppointments();
+      this.appointmentsError = true;
+      this.appointments = [];
+      this.isLoading = false;
     }
   }
 
   // Load doctors
   loadDoctors(): void {
+    this.doctorsError = false;
     this.patientService.getAllDoctors()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -83,9 +88,10 @@ export class PatientDashboardComponent implements OnInit, OnDestroy {
           this.extractSpecializations();
         },
         error: (error) => {
-          console.error('Error loading doctors:', error);
-          // Load mock data for development
-          this.loadMockDoctors();
+          this.doctorsError = true;
+          this.doctors = [];
+          this.filteredDoctors = [];
+          this.specializations = [];
         }
       });
   }
@@ -136,7 +142,7 @@ export class PatientDashboardComponent implements OnInit, OnDestroy {
 
   // Navigation methods
   viewProfile(): void {
-    this.router.navigate(['/patient-view-profile']);
+    this.router.navigate(['/patient/patient-view-profile']);
   }
 
   logout(): void {
@@ -147,7 +153,7 @@ export class PatientDashboardComponent implements OnInit, OnDestroy {
   }
 
   bookNewAppointment(): void {
-    this.router.navigate(['/book-appointment']);
+    this.router.navigate(['/patient/appointments']);
   }
 
   viewAppointmentDetails(appointment: any): void {
@@ -176,7 +182,7 @@ export class PatientDashboardComponent implements OnInit, OnDestroy {
   }
 
   bookAppointmentWithDoctor(doctor: any): void {
-    this.router.navigate(['patient', 'appointment'], {
+    this.router.navigate(['patient', 'appointments'], {
       queryParams: { doctorId: doctor.id }
     });
   }
@@ -212,111 +218,4 @@ export class PatientDashboardComponent implements OnInit, OnDestroy {
     return d.toLocaleDateString('en-ZA', options);
   }
 
-  // Mock data for development/testing
-  loadMockAppointments(): void {
-    this.appointments = [
-      {
-        id: 1,
-        appointmentDate: new Date(2025, 9, 15),
-        startTime: '10:00',
-        endTime: '10:30',
-        doctorName: 'Dr. Sarah Johnson',
-        specialization: 'Cardiology',
-        type: 'in_person',
-        status: 'confirmed',
-        fee: 800,
-        reason: 'Annual heart checkup',
-        notes: 'Please bring previous medical records'
-      },
-      {
-        id: 2,
-        appointmentDate: new Date(2025, 9, 20),
-        startTime: '14:00',
-        endTime: '14:30',
-        doctorName: 'Dr. Michael Brown',
-        specialization: 'General Practice',
-        type: 'virtual',
-        status: 'pending',
-        fee: 500,
-        reason: 'Follow-up consultation',
-        notes: null
-      },
-      {
-        id: 3,
-        appointmentDate: new Date(2025, 8, 5),
-        startTime: '09:00',
-        endTime: '09:30',
-        doctorName: 'Dr. Emily Davis',
-        specialization: 'Dermatology',
-        type: 'in_person',
-        status: 'completed',
-        fee: 650,
-        reason: 'Skin examination',
-        notes: 'Prescription provided'
-      }
-    ];
-    this.isLoading = false;
-  }
-
-  loadMockDoctors(): void {
-    this.doctors = [
-      {
-        id: 1,
-        name: 'Dr. Sarah Johnson',
-        specialty: 'Cardiology',
-        email: 'sarah.johnson@hospital.com',
-        telephone: '+27 82 123 4567',
-        hospitalName: 'Johannesburg General Hospital',
-        consultationFee: 800,
-        acceptedInsurance: 'GEMS, Discovery, Momentum',
-        rating: 4.8
-      },
-      {
-        id: 2,
-        name: 'Dr. Michael Brown',
-        specialty: 'General Practice',
-        email: 'michael.brown@clinic.com',
-        telephone: '+27 83 234 5678',
-        hospitalName: 'Sandton Medical Centre',
-        consultationFee: 500,
-        acceptedInsurance: 'GEMS, Bonitas',
-        rating: 4.6
-      },
-      {
-        id: 3,
-        name: 'Dr. Emily Davis',
-        specialty: 'Dermatology',
-        email: 'emily.davis@skincare.com',
-        telephone: '+27 84 345 6789',
-        hospitalName: 'Rosebank Skin Clinic',
-        consultationFee: 650,
-        acceptedInsurance: 'Discovery, Momentum, Hippo',
-        rating: 4.9
-      },
-      {
-        id: 4,
-        name: 'Dr. David Wilson',
-        specialty: 'Pediatrics',
-        email: 'david.wilson@kids.com',
-        telephone: '+27 85 456 7890',
-        hospitalName: 'Children\'s Hospital Gauteng',
-        consultationFee: 600,
-        acceptedInsurance: 'GEMS, Discovery',
-        rating: 4.7
-      },
-      {
-        id: 5,
-        name: 'Dr. Thandiwe Nkosi',
-        specialty: 'Gynecology',
-        email: 'thandiwe.nkosi@womenshealth.com',
-        telephone: '+27 86 567 8901',
-        hospitalName: 'Midrand Women\'s Clinic',
-        consultationFee: 750,
-        acceptedInsurance: 'All major medical aids',
-        rating: 4.8
-      }
-    ];
-    this.filteredDoctors = this.doctors;
-    this.extractSpecializations();
-  }
 }

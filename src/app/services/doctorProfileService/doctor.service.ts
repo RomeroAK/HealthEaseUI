@@ -22,24 +22,27 @@ import {ApiResponseDto} from '../../model/ApiResponseDto';
 export class DoctorService {
 
 
-  private apiUrl = 'http://localhost:8080/api/doctors';
+  private apiUrl = environment.apiUrl + '/doctors';
   private currentDoctorSubject = new BehaviorSubject<Doctor | null>(null);
   private doctorsCache = new Map<string, Doctor>();
-  private currentDoctorId  = this.authService.currentUserIdValue;
+  private get currentDoctorId(): number | undefined { return this.authService.currentUserIdValue; }
 
   constructor(private http: HttpClient, private authService: AuthService) {
-    this.loadCurrentDoctor();
+    this.authService.currentUser$.subscribe(() => {
+      this.doctorsCache.clear();
+      this.currentDoctorSubject.next(null);
+    });
   }
 
   loadCurrentDoctor(): void {
     const currentUser = this.authService.currentUserValue;
-    if (currentUser && currentUser.role === 'doctor') {
+    if (currentUser && currentUser.role?.toLowerCase() === 'doctor') {
       this.getProfile().subscribe({
         next: (doctor) => {
           this.currentDoctorSubject.next(doctor);
         },
         error: (error) => {
-          console.error('Error loading current patient:', error);
+
           this.currentDoctorSubject.next(null);
         }
       });
@@ -47,15 +50,11 @@ export class DoctorService {
   }
 
   private getHeaders(): HttpHeaders {
-    const token = this.authService.getToken();
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: token ? `Bearer ${token}` : ''
-    });
+    return new HttpHeaders();
   }
 
   private handleError(error: any): Observable<never> {
-    console.error('Patient service error:', error);
+
     return throwError(error);
   }
 
@@ -89,10 +88,10 @@ export class DoctorService {
       catchError(this.handleError)
     ).subscribe({
       next: (slots) => {
-        console.log('Available slots:', slots);
+
       },
       error: (error) => {
-        console.error('Error fetching available slots:', error);
+
       }
     });
   }
@@ -125,5 +124,13 @@ export class DoctorService {
      }),
      catchError(this.handleError)
    );
+  }
+  updateAppointmentStatus(appointmentId: string | number, action: 'accept' | 'complete' | 'cancel'): Observable<Appointment> {
+    return this.http.put<ApiResponseDto>(`${this.apiUrl}/service/${this.currentDoctorId}/doctor/appointments/${appointmentId}/${action}`, {}).pipe(
+      map(response => {
+        if (!response.success || !response.data) { throw new Error(response.message); }
+        return response.data as Appointment;
+      })
+    );
   }
 }
